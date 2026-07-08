@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.employee import router as employee_router
+from app.api.v1.employee import router as employee_router
 
 app = FastAPI(
     title="Employee Management API",
