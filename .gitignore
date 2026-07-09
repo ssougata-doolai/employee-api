@@ -1,22 +1,27 @@
-# Python
+# Virtual Environment
+.venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
-*.pyo
 
-# Virtual environment
-.venv/
+# Ruff
+.ruff_cache/
+
+# Pytest
+.pytest_cache/
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# Environment variables
+.env
 
 # IDE
 .vscode/
 .idea/
 
-# Test & coverage
-.pytest_cache/
-.coverage
-htmlcov/
-
-# OS
+# OS files
 .DS_Store
 Thumbs.db
-
-.env
