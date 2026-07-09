@@ -9,3 +9,14 @@ dependencies = [
     "pydantic[email]>=2.13.4",
     "uvicorn[standard]>=0.50.2",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.1.1",
+    "ruff>=0.15.20",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

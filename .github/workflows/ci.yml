@@ -11,11 +11,13 @@ on:
       - main
 
 jobs:
+
   build:
 
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -30,8 +32,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
-      - name: Check application imports
-        run: uv run python -c "import app.main"
+      - name: Run Ruff
+        run: uv run ruff check .
+
+      - name: Run Tests
+        run: uv run pytest
 
       - name: Build Docker Image
         run: docker build -t employee-api .
