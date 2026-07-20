@@ -58,7 +58,9 @@ jobs:
         with:
           context: .
           push: ${{ github.ref == 'refs/heads/main' }}
-          tags: ghcr.io/ssougata-doolai/employee-api:latest
+          tags: |
+            ghcr.io/ssougata-doolai/employee-api:latest
+            ghcr.io/ssougata-doolai/employee-api:${{ github.sha }}
   
   deploy:
     needs: build
