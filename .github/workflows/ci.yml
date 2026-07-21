@@ -16,12 +16,11 @@ on:
 
 jobs:
 
-  build:
+  ci:
 
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout Repository
         uses: actions/checkout@v4
 
@@ -44,7 +43,19 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+      
+      - name: Verify Docker Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+  
+  publish:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
 
+    steps:
       - name: Login to GHCR
         if: github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
@@ -61,13 +72,11 @@ jobs:
           tags: |
             ghcr.io/ssougata-doolai/employee-api:latest
             ghcr.io/ssougata-doolai/employee-api:${{ github.sha }}
-  
-  deploy:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
 
-    steps:
+  deploy:
+    needs: publish
+
+    steps:  
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1
         with:
@@ -75,7 +84,25 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
+            set -e
             cd ~/employee-api
+            sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=${{ github.sha }}/" .env
             docker compose pull
             docker compose up -d
+            
+            echo "Waiting for application..."
+            for i in {1..30}; do
+              STATUS=$(docker inspect --format='{{.State.Health.Status}}' employee-api 2>/dev/null || echo "starting")
+
+              if [ "$STATUS" = "healthy" ]; then
+                break
+              fi
+
+              echo "Attempt $i: $STATUS"
+              sleep 5
+            done
+
+            docker inspect employee-api
+
+            curl --fail http://localhost:8000/health
             docker image prune -f
