@@ -75,7 +75,8 @@ jobs:
 
   deploy:
     needs: publish
-
+    runs-on: ubuntu-latest
+    
     steps:  
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1
@@ -89,7 +90,7 @@ jobs:
             sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=${{ github.sha }}/" .env
             docker compose pull
             docker compose up -d
-            
+
             echo "Waiting for application..."
             for i in {1..30}; do
               STATUS=$(docker inspect --format='{{.State.Health.Status}}' employee-api 2>/dev/null || echo "starting")
